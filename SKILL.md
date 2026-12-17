@@ -31,7 +31,7 @@ How it works:
 1. A DEBUG-only `MarketingCapture.swift` file lives in the main app target
 2. When launched with `-MarketingCapture 1`, the app seeds data, then a coordinator walks a list of `CaptureStep`s — each step navigates, waits for settle, snapshots, and cleans up
 3. PNGs are written to the app's sandbox `Documents/marketing/<locale>/` directory
-4. A shell script builds once, installs, then loops locales by relaunching with `-AppleLanguages (xx) -AppleLocale xx`, pulling files out via `simctl get_app_container`
+4. A shell script builds once, installs, then loops locales by relaunching with `-MarketingCaptureLocale xx -AppleLanguages (xx) -AppleLocale xx`, pulling files out via `simctl get_app_container`
 
 ## Process
 
@@ -449,7 +449,7 @@ If the user asks for a "6.5\" iPhone" (legacy App Store size), note that iOS 26+
 
 ### 10. Locale launch arguments
 
-Pass `-AppleLanguages (xx) -AppleLocale xx` at every `simctl launch`. The parens around the language code are mandatory (it's a plist array literal). Use `Locale.current.language.languageCode?.identifier` for folder naming — it's more robust than `Locale.current.identifier` which may include region suffixes like `en_US`.
+Pass `-MarketingCaptureLocale "$L" -AppleLanguages "($L)" -AppleLocale "$L"` at every launch. The parentheses form the required plist array. Use the validated capture argument verbatim for the output directory and the `_done` sentinel. Deriving it from the current language would collapse `pt-BR` to `pt` and both `zh-Hans` and `zh-Hant` to `zh`.
 
 ### 11. SwiftUI animations in ImageRenderer
 

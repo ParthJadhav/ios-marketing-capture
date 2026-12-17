@@ -96,6 +96,10 @@ xcrun simctl install "$DEVICE_ID" "$APP_PATH"
 mkdir -p "$OUT_ROOT"
 
 for L in "${LOCALES[@]}"; do
+    if [[ ! "$L" =~ ^[A-Za-z0-9]+([_-][A-Za-z0-9]+)*$ ]]; then
+        echo "Invalid capture locale: $L" >&2
+        exit 1
+    fi
     echo "==> Capturing locale: $L"
 
     xcrun simctl terminate "$DEVICE_ID" "$BUNDLE_ID" 2>/dev/null || true
@@ -109,6 +113,7 @@ for L in "${LOCALES[@]}"; do
     # AppleLanguages requires the plist-array literal format with parens.
     xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" \
         -MarketingCapture 1 \
+        -MarketingCaptureLocale "$L" \
         -AppleLanguages "($L)" \
         -AppleLocale "$L" > /dev/null
 
