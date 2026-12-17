@@ -34,11 +34,14 @@ enum MarketingCapture {
 
     // MARK: Locale
 
-    /// Folder name for per-locale output. Uses language code only to avoid
-    /// "en_US" vs "en" divergence from -AppleLocale.
+    /// Preserve the launcher's spelling, including region and script subtags.
     static var localeFolder: String {
-        Locale.current.language.languageCode?.identifier
-            ?? Locale.current.identifier
+        if let key = value(for: "-MarketingCaptureLocale"),
+           key.range(of: #"^[A-Za-z0-9]+([_-][A-Za-z0-9]+)*\z"#, options: .regularExpression) != nil {
+            return key
+        }
+        // Compatibility with older launchers.
+        return Locale.current.language.languageCode?.identifier ?? Locale.current.identifier
     }
 
     // MARK: Priming vars
